@@ -1,0 +1,15 @@
+# Body and cosmetic parts (tanks, fenders, side covers, seats, etc.)
+name: Body / Cosmetic
+marketplaceId: EBAY_US
+format: FIXED_PRICE
+listingDuration: GTC
+condition: USED_GOOD
+aspects:
+  Manufacturer Part Number: ["Does Not Apply"]
+  Type: []            # Fuel Tank | Fender | Side Cover | Seat | Fairing | etc.
+  Brand: []
+  Compatible Make: []
+  Compatible Model: []
+  Compatible Year: []
+  Color: []           # original color if known
+  Surface Finish: ["Original Paint"]

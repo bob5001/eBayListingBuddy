@@ -1,0 +1,10 @@
+requests
+pydantic>=2.0
+click
+pyyaml
+python-dotenv
+anthropic
+boto3
+flask
+playwright
+beautifulsoup4

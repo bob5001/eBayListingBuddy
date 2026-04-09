@@ -1,0 +1,14 @@
+# Generic vintage motorcycle part template
+name: Generic Motorcycle Part
+marketplaceId: EBAY_US
+format: FIXED_PRICE
+listingDuration: GTC
+condition: USED_GOOD
+aspects:
+  Manufacturer Part Number: ["Does Not Apply"]
+  Country/Region of Manufacture: []   # fill in
+  Brand: []                           # fill in: make
+  Type: []                            # fill in: part type
+  Compatible Make: []
+  Compatible Model: []
+  Compatible Year: []

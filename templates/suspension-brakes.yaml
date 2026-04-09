@@ -1,0 +1,14 @@
+# Suspension and brake components (forks, shocks, wheels, drums, calipers)
+name: Suspension / Brakes
+marketplaceId: EBAY_US
+format: FIXED_PRICE
+listingDuration: GTC
+condition: USED_GOOD
+aspects:
+  Manufacturer Part Number: ["Does Not Apply"]
+  Type: []            # Fork | Shock Absorber | Wheel | Brake Drum | Caliper | etc.
+  Brand: []
+  Compatible Make: []
+  Compatible Model: []
+  Compatible Year: []
+  Placement on Vehicle: []  # Front | Rear | Left | Right

@@ -1,0 +1,14 @@
+# Electrical components (ignition, coils, switches, gauges, lighting)
+name: Electrical
+marketplaceId: EBAY_US
+format: FIXED_PRICE
+listingDuration: GTC
+condition: USED_GOOD
+aspects:
+  Manufacturer Part Number: ["Does Not Apply"]
+  Type: []            # Ignition Coil | Speedometer | Switch | Headlight | etc.
+  Brand: []
+  Compatible Make: []
+  Compatible Model: []
+  Compatible Year: []
+  Voltage: []         # 6V | 12V

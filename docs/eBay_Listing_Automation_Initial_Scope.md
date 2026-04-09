@@ -303,6 +303,42 @@ eBayListingBuddy/
 
 ---
 
+## Evaluation Strategy
+
+Two distinct layers — deterministic first, AI where judgment is needed.
+
+### 1. Deterministic Validators (inline, before each gate)
+
+Fast, free, reliable. Run silently before presenting each gate to the human. Hard failures (missing required field, char limit exceeded) raise an error; soft failures (warning) are shown to the user.
+
+| Check | When | Type |
+|-------|------|------|
+| At least one image present | Gate A | hard |
+| Description ≤ 4000 chars | Gate D | hard |
+| Title ≤ 80 chars | Gate C | hard |
+| ConditionEnum value is valid | Gate C | hard |
+| All required eBay fields present | Gate E | hard |
+| Price > 0 | Gate C | hard |
+| Condition keyword in description text | Gate D | warning |
+| Description length > 200 chars | Gate D | warning |
+| At least one fitment aspect present | Gate D | warning |
+
+Implemented in `validators.py` — plain functions, no models.
+
+### 2. Holistic Eval Agent (`agent_4b_eval.py`)
+
+Runs once, between Gate D (description approved) and Agent 5 (eBay submission). The scope is narrow: *does this session cohere end-to-end?*
+
+Checks:
+- Does the description match the confirmed part identity and condition?
+- Does the eBay `condition` enum match the language in the description?
+- Are there inconsistencies between vision notes and the description text?
+- Does the price seem plausible for this condition and part type?
+
+Output: `EvalResult` with `passed`, `issues[]`, `warnings[]`, and a one-sentence `summary`. Issues are shown at Gate E for human review — the eval is advisory, not a hard block (human is the final authority).
+
+---
+
 ## Open Questions
 
 1. **`EBAY_US` vs `EBAY_MOTORS`?** — Test both. Motors may get better visibility for vehicle-specific parts but different fee structure.

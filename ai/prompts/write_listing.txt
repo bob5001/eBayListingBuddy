@@ -1,0 +1,33 @@
+Write an eBay listing description for a used vintage motorcycle part.
+
+Return ONLY the HTML — no markdown, no preamble, no explanation. Stop immediately after the closing HTML tag.
+
+Part details:
+  Title: {title}
+  Part type: {part_type}
+  Fitment: {make} {model_name} ({year_range})
+  eBay condition: {condition}
+  Condition description: {condition_description}
+
+Condition notes from visual inspection:
+{condition_notes}
+
+Identifiers and markings:
+{identifiers}
+
+Price: ${price}
+Additional fitment notes: {additional_fitment}
+Seller notes: {seller_notes}
+
+Requirements:
+- Maximum 4000 characters total
+- Allowed HTML tags only: <b>, <br>, <ul>, <li>. No CSS, no JavaScript, no inline styles.
+- Tone: knowledgeable, honest, direct. No hype, no superlatives.
+- Structure:
+    1. Bold title line with make/model/year
+    2. One short introductory sentence (where the part came from if known)
+    3. Condition section — bullet list of specific notes from inspection
+    4. Fitment section — state the confirmed fitment; note any likely compatible variants
+    5. If casting numbers or OEM markings exist, include them on their own line
+    6. Close with: "What you see in the photos is what you get. Ask questions before purchasing."
+- Include make, model, and year range naturally for eBay search visibility.

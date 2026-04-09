@@ -1,0 +1,14 @@
+# Engine and drivetrain parts (motors, carbs, gearboxes, heads, etc.)
+name: Engine / Drivetrain
+marketplaceId: EBAY_US
+format: FIXED_PRICE
+listingDuration: GTC
+condition: FOR_PARTS_OR_NOT_WORKING   # conservative default for internals
+aspects:
+  Manufacturer Part Number: ["Does Not Apply"]
+  Type: []            # Carburetor | Engine | Gearbox | Cylinder Head | etc.
+  Brand: []
+  Compatible Make: []
+  Compatible Model: []
+  Compatible Year: []
+  Displacement: []    # e.g. 750cc
