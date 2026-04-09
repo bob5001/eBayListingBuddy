@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>eBay Listing Buddy — New Listing</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #111;
+      color: #e0e0e0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .card {
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 520px;
+    }
+    h1 { font-size: 1.2rem; font-weight: 600; margin-bottom: 1.5rem; color: #fff; }
+    label { display: block; font-size: 0.8rem; color: #888; margin-bottom: 0.3rem; margin-top: 1.2rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    label:first-of-type { margin-top: 0; }
+    input[type="text"], textarea {
+      width: 100%;
+      background: #252525;
+      border: 1px solid #383838;
+      border-radius: 4px;
+      color: #e0e0e0;
+      font-size: 0.95rem;
+      padding: 0.6rem 0.75rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="text"]:focus, textarea:focus { border-color: #666; }
+    textarea { resize: vertical; min-height: 80px; font-family: inherit; }
+
+    .upload-area {
+      border: 2px dashed #383838;
+      border-radius: 4px;
+      padding: 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .upload-area:hover, .upload-area.drag-over {
+      border-color: #666;
+      background: #222;
+    }
+    .upload-area input[type="file"] { display: none; }
+    .upload-area .hint { font-size: 0.85rem; color: #666; margin-top: 0.3rem; }
+    .file-list { margin-top: 0.75rem; font-size: 0.82rem; color: #aaa; text-align: left; }
+    .file-list .file-item { padding: 0.2rem 0; border-bottom: 1px solid #2a2a2a; }
+
+    .required { color: #c0392b; margin-left: 2px; }
+
+    .flash {
+      padding: 0.75rem;
+      border-radius: 4px;
+      margin-bottom: 1rem;
+      font-size: 0.88rem;
+    }
+    .flash.error { background: #2d0f0f; border: 1px solid #5a1a1a; color: #e07070; }
+    .flash.success { background: #0f2d1a; border: 1px solid #1a5a2d; color: #70e0a0; }
+
+    button[type="submit"] {
+      margin-top: 1.5rem;
+      width: 100%;
+      background: #2a6496;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      padding: 0.75rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button[type="submit"]:hover { background: #3a7ab6; }
+    button[type="submit"]:disabled { background: #333; color: #666; cursor: not-allowed; }
+
+    .session-result {
+      margin-top: 1rem;
+      padding: 0.75rem;
+      background: #0f2d1a;
+      border: 1px solid #1a5a2d;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      color: #70e0a0;
+    }
+    .session-result code { font-family: monospace; font-size: 0.9em; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>New Listing</h1>
+
+    {% for msg in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ msg[0] }}">{{ msg[1] }}</div>
+    {% endfor %}
+
+    {% if session_sku %}
+    <div class="session-result">
+      Session created: <code>{{ session_sku }}</code><br>
+      Run: <code>python run_pipeline.py --session {{ session_sku }}</code>
+    </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data" id="intake-form">
+      <label for="item_name">Item name <span style="color:#666;font-size:0.75rem;">(optional — helps seed the search)</span></label>
+      <input type="text" id="item_name" name="item_name" placeholder="e.g. BMW R75/5 fuel tank" value="{{ request.form.get('item_name', '') }}">
+
+      <label for="notes">Notes <span style="color:#666;font-size:0.75rem;">(reference only, not published)</span></label>
+      <textarea id="notes" name="notes" placeholder="Year pulled, known issues, where stored...">{{ request.form.get('notes', '') }}</textarea>
+
+      <label>Photos <span class="required">*</span></label>
+      <div class="upload-area" id="upload-area" onclick="document.getElementById('photos').click()">
+        <input type="file" id="photos" name="photos" multiple accept="image/*" required>
+        <div id="upload-label">Click to select photos</div>
+        <div class="hint">JPG, PNG, HEIC — select multiple</div>
+        <div class="file-list" id="file-list"></div>
+      </div>
+
+      <button type="submit" id="submit-btn" disabled>Start Pipeline</button>
+    </form>
+  </div>
+
+  <script>
+    const input = document.getElementById('photos');
+    const fileList = document.getElementById('file-list');
+    const uploadLabel = document.getElementById('upload-label');
+    const submitBtn = document.getElementById('submit-btn');
+    const uploadArea = document.getElementById('upload-area');
+
+    input.addEventListener('change', updateFileList);
+
+    uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('drag-over'); });
+    uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('drag-over'));
+    uploadArea.addEventListener('drop', e => {
+      e.preventDefault();
+      uploadArea.classList.remove('drag-over');
+      input.files = e.dataTransfer.files;
+      updateFileList();
+    });
+
+    function updateFileList() {
+      const files = Array.from(input.files);
+      if (files.length === 0) {
+        uploadLabel.textContent = 'Click to select photos';
+        fileList.innerHTML = '';
+        submitBtn.disabled = true;
+        return;
+      }
+      uploadLabel.textContent = `${files.length} photo${files.length > 1 ? 's' : ''} selected`;
+      fileList.innerHTML = files.map(f =>
+        `<div class="file-item">${f.name} <span style="color:#555">${(f.size/1024).toFixed(0)} KB</span></div>`
+      ).join('');
+      submitBtn.disabled = false;
+    }
+  </script>
+</body>
+</html>
